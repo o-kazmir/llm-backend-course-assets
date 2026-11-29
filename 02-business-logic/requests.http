@@ -1,0 +1,29 @@
+### Урок 10: автоматичне повернення за розбиту миску
+POST http://localhost:3000/tickets
+Content-Type: application/json
+
+{ "customerEmail": "andrii@example.com", "message": "Миска із замовлення #10235 приїхала розбитою, хочу повернути гроші." }
+
+### Урок 10: строк повернення минув - правило відмовляє
+POST http://localhost:3000/tickets
+Content-Type: application/json
+
+{ "customerEmail": "andrii@example.com", "message": "Хочу повернути корм із замовлення 10237, кіт його не їсть." }
+
+### Уроки 12-13: сума понад ліміт - звернення йде оператору з довідкою від агента
+POST http://localhost:3000/tickets
+Content-Type: application/json
+
+{ "customerEmail": "maria@example.com", "message": "Будиночок із замовлення 10238 прийшов з тріснутою стінкою, поверніть гроші." }
+
+### Урок 11: звернення разом з журналом рішень (підставте id)
+GET http://localhost:3000/tickets/00000000-0000-0000-0000-000000000000
+
+### Урок 13: черга оператора
+GET http://localhost:3000/operator/tickets
+
+### Урок 13: рішення оператора (підставте id звернення)
+POST http://localhost:3000/operator/tickets/00000000-0000-0000-0000-000000000000/resolve
+Content-Type: application/json
+
+{ "action": "refund", "orderId": "10238", "comment": "Тріщина на фото підтверджена, повертаємо повну суму" }

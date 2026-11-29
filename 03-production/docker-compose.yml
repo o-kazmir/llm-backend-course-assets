@@ -1,0 +1,28 @@
+name: llm-backend-03
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: murchyk
+      POSTGRES_PASSWORD: murchyk
+      POSTGRES_DB: murchyk
+    ports:
+      - '5437:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U murchyk']
+      interval: 2s
+      retries: 15
+
+  redis:
+    image: redis:8
+    ports:
+      - '6380:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      retries: 15
+
+volumes:
+  db-data:

@@ -1,0 +1,87 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  processing
+  shipped
+  delivered
+  cancelled
+}
+
+model Order {
+  id            String      @id
+  customerEmail String
+  status        OrderStatus
+  items         String[]
+  total         Int
+  createdAt     DateTime
+  deliveredAt   DateTime?
+  refunds       Refund[]
+}
+
+enum TicketStatus {
+  NEW
+  NEEDS_REVIEW
+  WAITING_FOR_CUSTOMER
+  RESOLVED
+  CLOSED
+  FAILED
+}
+
+model Ticket {
+  id            String       @id @default(uuid())
+  customerEmail String
+  message       String
+  status        TicketStatus @default(NEW)
+  /// Чернетка для оператора від агента (урок 12)
+  brief         Json?
+  /// Лист, який отримав клієнт
+  reply         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  decisions     Decision[]
+  refund        Refund?
+}
+
+enum DecisionSource {
+  MODEL
+  OPERATOR
+}
+
+/// Журнал рішень: хто, коли і на підставі чого вирішив долю звернення
+model Decision {
+  id        String         @id @default(uuid())
+  ticketId  String
+  ticket    Ticket         @relation(fields: [ticketId], references: [id])
+  source    DecisionSource
+  /// Модель і версія промпту, якщо рішення ухвалено за відповіддю моделі
+  model     String?
+  prompt    String?
+  /// Розбір звернення моделлю (TicketDecision)
+  output    Json?
+  outcome   String
+  reasons   String[]
+  /// Дія, яку обрали правила або оператор
+  action    Json?
+  comment   String?
+  createdAt DateTime       @default(now())
+}
+
+model Refund {
+  id        String   @id @default(uuid())
+  /// Одне повернення на одне звернення: повторна обробка не поверне гроші двічі
+  ticketId  String   @unique
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  amount    Int
+  createdAt DateTime @default(now())
+}

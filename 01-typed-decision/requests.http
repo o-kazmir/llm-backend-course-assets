@@ -1,0 +1,23 @@
+### Урок 6: чернетка відповіді
+POST http://localhost:3000/tickets/draft-reply
+Content-Type: application/json
+
+{ "message": "Добрий день! Замовила когтеточку тиждень тому, а її досі немає. Що з нею?" }
+
+### Уроки 7-9: рішення, яке можна обробити автоматично
+POST http://localhost:3000/tickets/decide
+Content-Type: application/json
+
+{ "message": "Миска із замовлення #10235 приїхала розбитою, хочу повернути гроші." }
+
+### Урок 9: замовлення не знайдено, звернення йде людині
+POST http://localhost:3000/tickets/decide
+Content-Type: application/json
+
+{ "message": "Хочу повернути замовлення 99999, лежанка не підійшла." }
+
+### Урок 9: модель сама каже, що не зрозуміла запит
+POST http://localhost:3000/tickets/decide
+Content-Type: application/json
+
+{ "message": "ну таке. ви знаєте, що робити" }
